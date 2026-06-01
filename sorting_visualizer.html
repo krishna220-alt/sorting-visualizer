@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorting Algorithm Visualizer | Krishna Sharma</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --bar-default: #3b4063;
+    --bar-compare: #f59e0b;
+    --bar-swap: #ef4444;
+    --bar-sorted: #10b981;
+    --bar-pivot: #7c3aed;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .title-block h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #e2e8f0 0%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .title-block p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    color: #a78bfa;
+  }
+
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 140px;
+  }
+
+  .control-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  select, input[type="range"] {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  select:hover, select:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="range"] {
+    padding: 4px 0;
+    accent-color: var(--accent);
+  }
+
+  .range-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    text-align: right;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-left: auto;
+    align-items: flex-end;
+  }
+
+  button {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #6d28d9;
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(239,68,68,0.1);
+  }
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 120px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2);
+  }
+
+  .stat-value.green { color: var(--green); }
+  .stat-value.yellow { color: var(--accent3); }
+  .stat-value.purple { color: #a78bfa; }
+
+  .visualizer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 20px 16px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #canvas-container {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    height: 320px;
+    padding: 8px 4px;
+  }
+
+  .bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    background: var(--bar-default);
+    transition: background 0.1s;
+    position: relative;
+    min-width: 2px;
+    max-width: 40px;
+  }
+
+  .bar.comparing { background: var(--bar-compare); }
+  .bar.swapping { background: var(--bar-swap); }
+  .bar.sorted { background: var(--bar-sorted); }
+  .bar.pivot { background: var(--bar-pivot); }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .info-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .info-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .info-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .complexity-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .complexity-row:last-child { border-bottom: none; }
+  .complexity-row span:first-child { color: var(--text-muted); }
+  .complexity-row span:last-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent3);
+    font-weight: 600;
+  }
+
+  .status-bar {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 8px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 8px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+  }
+
+  .status-bar span { color: var(--accent2); }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .running { animation: pulse 1s infinite; }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="container">
+
+  <header>
+    <div class="title-block">
+      <h1>Sorting Algorithm Visualizer</h1>
+      <p>// Visualizing time complexity in real-time | Krishna Sharma</p>
+    </div>
+    <div class="badge">github.com/krishna220-alt</div>
+  </header>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Algorithm</label>
+      <select id="algo-select">
+        <option value="bubble">Bubble Sort</option>
+        <option value="selection">Selection Sort</option>
+        <option value="insertion">Insertion Sort</option>
+        <option value="merge">Merge Sort</option>
+        <option value="quick">Quick Sort</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Array Size</label>
+      <input type="range" id="size-slider" min="10" max="120" value="50">
+      <div class="range-val" id="size-val">50</div>
+    </div>
+    <div class="control-group">
+      <label>Speed</label>
+      <input type="range" id="speed-slider" min="1" max="100" value="50">
+      <div class="range-val" id="speed-val">50ms</div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-secondary" id="new-arr-btn">New Array</button>
+      <button class="btn-primary" id="sort-btn">▶ Sort</button>
+      <button class="btn-danger" id="stop-btn" disabled>■ Stop</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <span class="stat-label">Comparisons</span>
+      <span class="stat-value yellow" id="comparisons">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Swaps</span>
+      <span class="stat-value" id="swaps">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Array Accesses</span>
+      <span class="stat-value purple" id="accesses">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Status</span>
+      <span class="stat-value green" id="status-label">Ready</span>
+    </div>
+  </div>
+
+  <div class="visualizer">
+    <div id="canvas-container"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#3b4063"></div> Unsorted</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Comparing</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div> Swapping</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div> Pivot</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> Sorted</div>
+    </div>
+    <div class="status-bar" id="status-msg">
+      <span>▸</span>&nbsp; Click "New Array" to generate data, then press Sort.
+    </div>
+  </div>
+
+  <div class="info-panel">
+    <h3 style="font-size:14px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-family:'JetBrains Mono',monospace;">Algorithm Analysis</h3>
+    <div class="info-grid" id="info-grid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <footer>
+    Built by Krishna Sharma &nbsp;|&nbsp;
+    <a href="https://github.com/krishna220-alt/expense-tracker">github.com/krishna220-alt</a>
+    &nbsp;|&nbsp; Demonstrates: Algorithms, Time Complexity, Data Structures
+  </footer>
+
+</div>
+
+<script>
+const ALGOS = {
+  bubble: {
+    name: "Bubble Sort",
+    best: "O(n)", average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    stable: "Yes",
+    desc: "Repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted.",
+    color: "#f59e0b"
+  },
+  selection: {
+    name: "Selection Sort",
+    best: "O(n²)", average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    stable: "No",
+    desc: "Divides the input list into two parts: the sublist of already-sorted items and the sublist of unsorted items. Repeatedly selects the minimum element from unsorted sublist.",
+    color: "#06b6d4"
+  },
+  insertion: {
+    name: "Insertion Sort",
+    best: "O(n)", average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    stable: "Yes",
+    desc: "Builds the final sorted array one item at a time. Efficient for small data sets and nearly sorted arrays. Similar to sorting playing cards in your hands.",
+    color: "#a78bfa"
+  },
+  merge: {
+    name: "Merge Sort",
+    best: "O(n log n)", average: "O(n log n)", worst: "O(n log n)", space: "O(n)",
+    stable: "Yes",
+    desc: "A divide and conquer algorithm that splits the array into halves, recursively sorts each half, then merges the sorted halves. Guarantees O(n log n) in all cases.",
+    color: "#10b981"
+  },
+  quick: {
+    name: "Quick Sort",
+    best: "O(n log n)", average: "O(n log n)", worst: "O(n²)", space: "O(log n)",
+    stable: "No",
+    desc: "A divide and conquer algorithm that selects a pivot element and partitions the array around the pivot. One of the most efficient sorting algorithms in practice.",
+    color: "#7c3aed"
+  }
+};
+
+let array = [];
+let bars = [];
+let comparisons = 0;
+let swaps = 0;
+let accesses = 0;
+let running = false;
+let stopRequested = false;
+let speed = 50;
+
+const container = document.getElementById('canvas-container');
+const sizeSlider = document.getElementById('size-slider');
+const speedSlider = document.getElementById('speed-slider');
+const sizeVal = document.getElementById('size-val');
+const speedVal = document.getElementById('speed-val');
+const sortBtn = document.getElementById('sort-btn');
+const stopBtn = document.getElementById('stop-btn');
+const newArrBtn = document.getElementById('new-arr-btn');
+const algoSelect = document.getElementById('algo-select');
+const statusMsg = document.getElementById('status-msg');
+const infoGrid = document.getElementById('info-grid');
+
+function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+function getDelay() {
+  const s = parseInt(speedSlider.value);
+  return Math.max(1, 200 - s * 2);
+}
+
+function generateArray() {
+  const n = parseInt(sizeSlider.value);
+  array = Array.from({length: n}, () => Math.floor(Math.random() * 280) + 20);
+  resetStats();
+  renderBars();
+  setStatus(`Generated array of ${n} elements. Ready to sort.`);
+  document.getElementById('status-label').textContent = 'Ready';
+}
+
+function resetStats() {
+  comparisons = 0; swaps = 0; accesses = 0;
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('comparisons').textContent = comparisons.toLocaleString();
+  document.getElementById('swaps').textContent = swaps.toLocaleString();
+  document.getElementById('accesses').textContent = accesses.toLocaleString();
+}
+
+function renderBars(highlights = {}) {
+  container.innerHTML = '';
+  bars = [];
+  const n = array.length;
+  array.forEach((val, i) => {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.height = `${(val / 300) * 100}%`;
+    if (highlights.comparing && highlights.comparing.includes(i)) bar.classList.add('comparing');
+    if (highlights.swapping && highlights.swapping.includes(i)) bar.classList.add('swapping');
+    if (highlights.sorted && highlights.sorted.includes(i)) bar.classList.add('sorted');
+    if (highlights.pivot && highlights.pivot === i) bar.classList.add('pivot');
+    container.appendChild(bar);
+    bars.push(bar);
+  });
+}
+
+async function updateBars(highlights = {}) {
+  if (stopRequested) return;
+  renderBars(highlights);
+  updateStats();
+  await sleep(getDelay());
+}
+
+function setStatus(msg) {
+  statusMsg.innerHTML = `<span>▸</span>&nbsp; ${msg}`;
+}
+
+function setRunning(val) {
+  running = val;
+  sortBtn.disabled = val;
+  stopBtn.disabled = !val;
+  newArrBtn.disabled = val;
+  algoSelect.disabled = val;
+  sizeSlider.disabled = val;
+  document.getElementById('status-label').textContent = val ? 'Running' : 'Done';
+  document.getElementById('status-label').style.color = val ? '#f59e0b' : '#10b981';
+}
+
+// BUBBLE SORT
+async function bubbleSort() {
+  const n = array.length;
+  const sorted = new Set();
+  for (let i = 0; i < n - 1; i++) {
+    for (let j = 0; j < n - i - 1; j++) {
+      if (stopRequested) return;
+      comparisons++;
+      accesses += 2;
+      await updateBars({ comparing: [j, j+1], sorted: [...sorted] });
+      if (array[j] > array[j+1]) {
+        [array[j], array[j+1]] = [array[j+1], array[j]];
+        swaps++; accesses += 2;
+        await updateBars({ swapping: [j, j+1], sorted: [...sorted] });
+      }
+    }
+    sorted.add(n - 1 - i);
+  }
+  sorted.add(0);
+  renderBars({ sorted: [...Array(n).keys()] });
+}
+
+// SELECTION SORT
+async function selectionSort() {
+  const n = array.length;
+  const sorted = new Set();
+  for (let i = 0; i < n - 1; i++) {
+    if (stopRequested) return;
+    let minIdx = i;
+    for (let j = i + 1; j < n; j++) {
+      if (stopRequested) return;
+      comparisons++; accesses += 2;
+      await updateBars({ comparing: [minIdx, j], sorted: [...sorted] });
+      if (array[j] < array[minIdx]) minIdx = j;
+    }
+    if (minIdx !== i) {
+      [array[i], array[minIdx]] = [array[minIdx], array[i]];
+      swaps++; accesses += 2;
+      await updateBars({ swapping: [i, minIdx], sorted: [...sorted] });
+    }
+    sorted.add(i);
+  }
+  sorted.add(n - 1);
+  renderBars({ sorted: [...Array(array.length).keys()] });
+}
+
+// INSERTION SORT
+async function insertionSort() {
+  const n = array.length;
+  const sorted = new Set([0]);
+  for (let i = 1; i < n; i++) {
+    if (stopRequested) return;
+    let key = array[i];
+    let j = i - 1;
+    accesses++;
+    while (j >= 0 && array[j] > key) {
+      if (stopRequested) return;
+      comparisons++; accesses += 2;
+      array[j + 1] = array[j];
+      swaps++;
+      await updateBars({ swapping: [j, j+1], sorted: [...sorted] });
+      j--;
+    }
+    array[j + 1] = key;
+    accesses++;
+    sorted.add(i);
+    await updateBars({ comparing: [j+1], sorted: [...sorted] });
+  }
+  renderBars({ sorted: [...Array(n).keys()] });
+}
+
+// MERGE SORT
+async function mergeSort() {
+  await mergeSortHelper(0, array.length - 1);
+  if (!stopRequested) renderBars({ sorted: [...Array(array.length).keys()] });
+}
+
+async function mergeSortHelper(l, r) {
+  if (stopRequested || l >= r) return;
+  const m = Math.floor((l + r) / 2);
+  await mergeSortHelper(l, m);
+  await mergeSortHelper(m + 1, r);
+  await merge(l, m, r);
+}
+
+async function merge(l, m, r) {
+  const left = array.slice(l, m + 1);
+  const right = array.slice(m + 1, r + 1);
+  let i = 0, j = 0, k = l;
+  while (i < left.length && j < right.length) {
+    if (stopRequested) return;
+    comparisons++; accesses += 2;
+    await updateBars({ comparing: [k, m + 1 + j] });
+    if (left[i] <= right[j]) { array[k++] = left[i++]; }
+    else { array[k++] = right[j++]; swaps++; }
+    accesses++;
+    await updateBars({ swapping: [k - 1] });
+  }
+  while (i < left.length) { array[k++] = left[i++]; accesses++; }
+  while (j < right.length) { array[k++] = right[j++]; accesses++; }
+}
+
+// QUICK SORT
+async function quickSort() {
+  await quickSortHelper(0, array.length - 1);
+  if (!stopRequested) renderBars({ sorted: [...Array(array.length).keys()] });
+}
+
+async function quickSortHelper(low, high) {
+  if (stopRequested || low >= high) return;
+  const pi = await partition(low, high);
+  await quickSortHelper(low, pi - 1);
+  await quickSortHelper(pi + 1, high);
+}
+
+async function partition(low, high) {
+  const pivot = array[high];
+  accesses++;
+  let i = low - 1;
+  for (let j = low; j < high; j++) {
+    if (stopRequested) return high;
+    comparisons++; accesses++;
+    await updateBars({ comparing: [j, high], pivot: high });
+    if (array[j] < pivot) {
+      i++;
+      [array[i], array[j]] = [array[j], array[i]];
+      swaps++; accesses += 2;
+      await updateBars({ swapping: [i, j], pivot: high });
+    }
+  }
+  [array[i+1], array[high]] = [array[high], array[i+1]];
+  swaps++; accesses += 2;
+  await updateBars({ swapping: [i+1, high], pivot: i+1 });
+  return i + 1;
+}
+
+function updateInfoPanel() {
+  const algo = ALGOS[algoSelect.value];
+  infoGrid.innerHTML = `
+    <div class="info-card">
+      <h4>⏱ Time Complexity</h4>
+      <div class="complexity-row"><span>Best Case</span><span>${algo.best}</span></div>
+      <div class="complexity-row"><span>Average Case</span><span>${algo.average}</span></div>
+      <div class="complexity-row"><span>Worst Case</span><span>${algo.worst}</span></div>
+    </div>
+    <div class="info-card">
+      <h4>💾 Space & Properties</h4>
+      <div class="complexity-row"><span>Space</span><span>${algo.space}</span></div>
+      <div class="complexity-row"><span>Stable</span><span>${algo.stable}</span></div>
+      <div class="complexity-row"><span>In-place</span><span>${algo.space === 'O(1)' || algo.space === 'O(log n)' ? 'Yes' : 'No'}</span></div>
+    </div>
+    <div class="info-card" style="grid-column: 1/-1">
+      <h4>📖 How It Works</h4>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.6; margin-top:4px;">${algo.desc}</p>
+    </div>
+  `;
+}
+
+// EVENT LISTENERS
+sizeSlider.addEventListener('input', () => {
+  sizeVal.textContent = sizeSlider.value;
+  generateArray();
+});
+
+speedSlider.addEventListener('input', () => {
+  const s = parseInt(speedSlider.value);
+  const delay = Math.max(1, 200 - s * 2);
+  speedVal.textContent = `${delay}ms`;
+});
+
+newArrBtn.addEventListener('click', generateArray);
+
+algoSelect.addEventListener('change', () => {
+  updateInfoPanel();
+  setStatus(`Algorithm changed to ${ALGOS[algoSelect.value].name}. Ready to sort.`);
+});
+
+sortBtn.addEventListener('click', async () => {
+  if (running) return;
+  stopRequested = false;
+  setRunning(true);
+  resetStats();
+  const algo = algoSelect.value;
+  setStatus(`Running ${ALGOS[algo].name}...`);
+
+  const start = performance.now();
+  if (algo === 'bubble') await bubbleSort();
+  else if (algo === 'selection') await selectionSort();
+  else if (algo === 'insertion') await insertionSort();
+  else if (algo === 'merge') await mergeSort();
+  else if (algo === 'quick') await quickSort();
+  const end = performance.now();
+
+  setRunning(false);
+  if (!stopRequested) {
+    setStatus(`✓ ${ALGOS[algo].name} complete — ${comparisons.toLocaleString()} comparisons, ${swaps.toLocaleString()} swaps, ${(end-start).toFixed(0)}ms`);
+    document.getElementById('status-label').textContent = 'Sorted ✓';
+    document.getElementById('status-label').style.color = '#10b981';
+  } else {
+    setStatus('Stopped by user.');
+    document.getElementById('status-label').textContent = 'Stopped';
+    document.getElementById('status-label').style.color = '#ef4444';
+  }
+});
+
+stopBtn.addEventListener('click', () => {
+  stopRequested = true;
+  setRunning(false);
+});
+
+// INIT
+generateArray();
+updateInfoPanel();
+sizeVal.textContent = sizeSlider.value;
+const initDelay = Math.max(1, 200 - parseInt(speedSlider.value) * 2);
+speedVal.textContent = `${initDelay}ms`;
+</script>
+</body>
+</html>
